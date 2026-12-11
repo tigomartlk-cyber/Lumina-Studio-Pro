@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="index, follow">
+    <title>Lumina Studio Pro — Christmas & Santa Sleigh Studio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='55%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090f1d'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M32 13l5.6 11.4L50 26.2l-9 8.8 2.1 12.4L32 41.5l-11.1 5.9L23 35l-9-8.8 12.4-1.8z' fill='%23fde047'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-primary: #f43f5e;
+            --accent-secondary: #fbbf24;
+            --accent-glow: rgba(244, 63, 94, 0.35);
+            --glass-bg: rgba(9, 15, 29, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.14);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050a14;
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .festive-title {
+            font-family: 'Cinzel', 'Inter', serif;
+        }
+
+        .backdrop-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -30;
+            opacity: 0;
+            transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .backdrop-layer.active {
+            opacity: 1;
+        }
+
+        #bg-anim-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -20;
+            pointer-events: none;
+        }
+
+        #global-snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 35;
+            pointer-events: none;
+        }
+
+        #sleigh-flight-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 32;
+            pointer-events: none;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            position: relative;
+        }
+
+        .hero-gammak-border {
+            position: relative;
+        }
+
+        .hero-gammak-border::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 1.5rem;
+            padding: 1.5px;
+            background: linear-gradient(125deg, rgba(251, 191, 36, 0.55), rgba(244, 63, 94, 0.35), rgba(16, 185, 129, 0.45), rgba(251, 191, 36, 0.55));
+            background-size: 250% 250%;
+            animation: borderFlow 6s ease infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        @keyframes borderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(251, 191, 36, 0.48);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(251, 191, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-card-gammak {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .feature-card-gammak:hover {
+            transform: translateY(-6px) scale(1.015);
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.5), 0 0 28px var(--accent-glow);
+        }
+
+        .accent-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #090d16;
+            box-shadow: 0 8px 24px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .accent-btn:hover {
+            filter: brightness(1.09);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .fairy-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding: 0 12px;
+            border-top: 2px solid rgba(251, 191, 36, 0.25);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .bulb {
+            width: 9px;
+            height: 13px;
+            border-radius: 50%;
+            position: relative;
+            animation: bulbTwinkle 1.8s infinite alternate ease-in-out;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            width: 5px;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 2px;
+        }
+
+        .bulb:nth-child(4n+1) { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.2s; }
+
+        @keyframes bulbTwinkle {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.12); }
+        }
+
+        input[type="range"] {
+            accent-color: var(--accent-secondary);
+            cursor: pointer;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Crossfading Backdrop Layers -->
+    <div id="backdrop-layer-a" class="backdrop-layer active"></div>
+    <div id="backdrop-layer-b" class="backdrop-layer"></div>
+
+    <!-- Animated Scenic Canvas -->
+    <canvas id="bg-anim-canvas"></canvas>
+
+    <!-- Global Festive Snowfall Overlay -->
+    <canvas id="global-snow-canvas"></canvas>
+
+    <!-- Mid-Screen Santa Sleigh Flight Effect Overlay -->
+    <canvas id="sleigh-flight-canvas"></canvas>
+
+    <!-- Toast Notification Box -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 hidden max-w-sm glass-panel px-4 py-3 rounded-2xl border border-amber-300/30 text-sm font-medium text-white shadow-2xl transition-all">
+        <div class="flex items-center gap-2.5">
+            <span id="toast-icon" class="text-lg">🎄</span>
+            <span id="toast-message">Ready</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation & Festive Controls -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+        <div class="fairy-lights" aria-hidden="true">
+            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            <span class="bulb hidden sm:inline-block"></span><span class="bulb hidden sm:inline-block"></span>
+            <span class="bulb hidden md:inline-block"></span><span class="bulb hidden md:inline-block"></span>
+            <span class="bulb hidden lg:inline-block"></span><span class="bulb hidden lg:inline-block"></span>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5">
+                <div class="relative w-11 h-11 rounded-2xl bg-slate-950/90 flex items-center justify-center shadow-[0_0_24px_rgba(251,191,36,0.28)] border border-amber-300/40">
+                    <svg viewBox="0 0 64 64" class="w-9 h-9" role="img" aria-label="Lumina Studio Pro Logo">
+                        <defs>
+                            <linearGradient id="luminaLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fb7185" />
+                                <stop offset="50%" stop-color="#fde047" />
+                                <stop offset="100%" stop-color="#34d399" />
+                            </linearGradient>
+                            <radialGradient id="luminaStarGlow" cx="50%" cy="50%" r="55%">
+                                <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95" />
+                                <stop offset="60%" stop-color="#fbbf24" stop-opacity="0.5" />
+                                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+                        <!-- Outer Festive Ring & Lens Arc -->
+                        <circle cx="32" cy="32" r="25" fill="none" stroke="url(#luminaLogoGrad)" stroke-width="2.6" stroke-dasharray="122 24" />
+                        <circle cx="32" cy="32" r="19" fill="url(#luminaStarGlow)" />
+                        <!-- North Star / Lumina Prism Core -->
+                        <path d="M32 11 L37.8 23.4 L51.2 25.1 L41.4 34.4 L43.9 47.7 L32 41.2 L20.1 47.7 L22.6 34.4 L12.8 25.1 L26.2 23.4 Z" fill="url(#luminaLogoGrad)" stroke="#fffbeb" stroke-width="1" stroke-linejoin="round" />
+                        <!-- Sparkle Accent -->
+                        <circle cx="48" cy="15" r="2.2" fill="#fef08a" />
+                        <circle cx="15" cy="46" r="1.6" fill="#6ee7b7" />
+                    </svg>
+                    <span class="text-[10px] font-bold bg-slate-950/95 text-amber-300 px-1.5 rounded-full -bottom-1.5 -right-1.5 absolute border border-amber-400/45">PRO</span>
+                </div>
+                <div>
+                    <h1 id="brand-title" class="festive-title font-extrabold text-base sm:text-lg tracking-wide bg-gradient-to-r from-amber-200 via-rose-300 to-emerald-200 bg-clip-text text-transparent">
+                        Lumina Studio Pro
+                    </h1>
+                    <p id="brand-subtitle" class="text-[11px] text-slate-300/85 hidden sm:block">
+                        Photo • Screen • Video Christmas Suite
+                    </p>
+                </div>
+            </div>
+
+            <!-- Main Mode Switcher Tabs -->
+            <nav class="flex items-center gap-1 p-1 rounded-2xl bg-slate-950/65 border border-white/10">
+                <button id="tab-home" onclick="switchWorkspace('home')" class="mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-slate-950 shadow">
+                    <span>🏠</span>
+                    <span id="label-home-tab">Home</span>
+                </button>
+                <button id="tab-photo" onclick="switchWorkspace('photo')" class="mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                    <span>🖼️</span>
+                    <span id="label-photo-tab">Photo</span>
+                </button>
+                <button id="tab-screen" onclick="switchWorkspace('screen')" class="mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                    <span>🎥</span>
+                    <span id="label-screen-tab">Screen</span>
+                </button>
+                <button id="tab-video" onclick="switchWorkspace('video')" class="mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                    <span>🎬</span>
+                    <span id="label-video-tab">Video</span>
+                </button>
+            </nav>
+
+            <!-- Right Utility Controls -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- Account Trial & Payment Pill -->
+                <div id="account-status-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-emerald-400/30 text-xs">
+                    <button onclick="openAuthOrBillingModal()" class="font-bold text-emerald-300 hover:text-amber-200 flex items-center gap-1.5" title="Account, 1-Week Trial & Payment">
+                        <span>👤</span>
+                        <span id="account-pill-label">Sign In</span>
+                    </button>
+                    <span id="trial-days-badge" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-300/30">7d Free</span>
+                    <button id="header-pay-btn" onclick="openPaymentModal()" class="hidden px-1.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 text-amber-200 font-bold text-[10px]" title="Upgrade / Pay">💳 Pay</button>
+                </div>
+
+                <!-- 5-Min Backdrop Controller -->
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-amber-300/25 text-xs">
+                    <button onclick="nextBackdrop(true)" class="hover:text-amber-300 font-semibold flex items-center gap-1" title="Switch Live Backdrop">
+                        <span>🌌</span>
+                        <span id="backdrop-name-badge" class="max-w-[95px] sm:max-w-[145px] truncate text-amber-200">Santa's Sleigh & Aurora</span>
+                    </button>
+                    <span id="backdrop-countdown" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-emerald-300">05:00</span>
+                    <button id="backdrop-pause-btn" onclick="toggleBackdropAuto()" class="p-1 rounded hover:bg-white/10 text-slate-200" title="Pause/Resume 5-Min Rotation">⏸️</button>
+                </div>
+
+                <!-- Snow Toggle -->
+                <button id="snow-toggle-btn" onclick="toggleGlobalSnow()" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/30 text-sky-200 text-xs font-semibold transition flex items-center gap-1" title="Toggle Global Snow">
+                    <span>❄️</span>
+                    <span class="hidden md:inline">Snow</span>
+                </button>
+
+                <!-- Santa Sleigh Mid-Screen Effect Toggle -->
+                <button id="sleigh-toggle-btn" onclick="toggleSleighEffect()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/35 text-amber-200 text-xs font-semibold transition flex items-center gap-1" title="Toggle Mid-Screen Santa Sleigh Effect">
+                    <span>🛷</span>
+                    <span class="hidden md:inline">Sleigh</span>
+                </button>
+
+                <!-- Festive Chime Sound -->
+                <button onclick="playFestiveChime()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/30 text-amber-200 text-xs font-semibold transition flex items-center gap-1" title="Play Christmas Bell Chime">
+                    <span>🔔</span>
+                    <span class="hidden md:inline">Chime</span>
+                </button>
+
+                <!-- Theme Selector -->
+                <div class="relative">
+                    <button onclick="toggleThemeMenu()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold transition flex items-center gap-1">
+                        <span>🎨</span>
+                        <span id="label-theme-btn" class="hidden sm:inline">Theme</span>
+                    </button>
+                    <div id="theme-menu" class="hidden absolute right-0 mt-2 w-56 glass-panel rounded-2xl p-2 z-50 border border-amber-300/25 space-y-1">
+                        <button onclick="setTheme('crimson-gold')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-rose-500 to-amber-400"></span>
+                            <span>North Pole Crimson & Gold</span>
+                        </button>
+                        <button onclick="setTheme('evergreen-amber')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"></span>
+                            <span>Evergreen Pine & Amber</span>
+                        </button>
+                        <button onclick="setTheme('ice-palace')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-cyan-300 to-indigo-400"></span>
+                            <span>Frozen Ice Palace</span>
+                        </button>
+                        <button onclick="setTheme('silent-velvet')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-fuchsia-400 to-rose-400"></span>
+                            <span>Silent Night Velvet</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sinhala / English Switch -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-200 transition">
+                    සිංහල
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+        <!-- 0. HOME SHOWCASE WORKSPACE -->
+        <section id="workspace-home" class="workspace-section space-y-6">
+            <div class="glass-panel hero-gammak-border rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-bold shadow-[0_0_20px_rgba(251,191,36,0.2)]">
+                            <span>🔥</span>
+                            <span id="home-badge-text">Christmas Grand Edition • 5-Min Auto Backdrops</span>
+                        </div>
+                        <h2 id="home-hero-title" class="festive-title text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight bg-gradient-to-r from-amber-200 via-white to-emerald-200 bg-clip-text text-transparent">
+                            Create, Record & Edit Magic in One Place
+                        </h2>
+                        <p id="home-hero-desc" class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+                            Edit festive photos, record your screen with facecam, trim and style videos, and enjoy live rotating backgrounds including Santa's Sleigh & Aurora Night.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="switchWorkspace('photo')" class="px-5 py-3 rounded-2xl accent-btn text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
+                                <span>🖼️</span>
+                                <span id="cta-open-photo">Open Photo Studio</span>
+                            </button>
+                            <button onclick="switchWorkspace('screen')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-white flex items-center gap-2 transition">
+                                <span>🎥</span>
+                                <span id="cta-open-screen">Start Screen Recorder</span>
+                            </button>
+                            <button onclick="switchWorkspace('video')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-white flex items-center gap-2 transition">
+                                <span>🎬</span>
+                                <span id="cta-open-video">Open Video Editor</span>
+                            </button>
+                            <button onclick="triggerMagicBurst()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400/25 via-rose-500/25 to-emerald-400/25 hover:from-amber-400/35 hover:to-emerald-400/35 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-2 shadow-[0_0_20px_rgba(251,191,36,0.2)] transition">
+                                <span>🎆</span>
+                                <span id="cta-magic-burst">Magic Burst</span>
+                            </button>
+                            <button onclick="openPaymentModal()" class="px-5 py-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/35 text-xs sm:text-sm font-bold text-emerald-200 flex items-center gap-2 transition">
+                                <span>💳</span>
+                                <span>1-Week Free / Payment Options</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="glass-card rounded-3xl p-5 border border-amber-300/30 space-y-4 relative overflow-hidden">
+                            <div class="flex items-center justify-between">
+                                <span id="home-backdrop-label" class="text-xs font-bold uppercase tracking-wider text-amber-300">Active Studio Backdrop</span>
+                                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span>LIVE 5M</span>
+                                </span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2">
+                                <div class="text-2xl">🛷🌕✨</div>
+                                <div id="home-active-backdrop" class="festive-title text-base font-bold text-amber-100">Santa's Sleigh & Aurora</div>
+                                <p id="home-backdrop-sub" class="text-xs text-slate-400">Automatically crossfades every 5 minutes across 6 festive scenes.</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <button onclick="nextBackdrop(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-amber-200 transition">
+                                    🌌 <span id="home-next-bg-btn">Next Backdrop</span>
+                                </button>
+                                <button onclick="toggleSleighEffect()" class="py-2.5 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/25 text-xs font-bold text-amber-200 transition">
+                                    🛷 Sleigh
+                                </button>
+                                <button onclick="playFestiveChime()" class="py-2.5 px-3.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/25 text-xs font-bold text-amber-200 transition">
+                                    🔔 Chime
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Feature Quick Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div onclick="switchWorkspace('photo')" class="cursor-pointer glass-panel feature-card-gammak hover:border-amber-300/50 rounded-3xl p-5 transition group space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-amber-400/25 border border-amber-300/30 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🖼️</div>
+                    <h3 id="card-photo-title" class="font-bold text-base text-amber-200">Photo Editor Pro</h3>
+                    <p id="card-photo-desc" class="text-xs text-slate-300 leading-relaxed">
+                        Adjust brightness, contrast, blur, apply Noel/Aurora filters, drag stickers & text, and build Santa Sleigh cards.
+                    </p>
+                </div>
+
+                <div onclick="switchWorkspace('screen')" class="cursor-pointer glass-panel feature-card-gammak hover:border-amber-300/50 rounded-3xl p-5 transition group space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/25 to-indigo-400/25 border border-sky-300/30 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🎥</div>
+                    <h3 id="card-screen-title" class="font-bold text-base text-amber-200">HD Screen Recorder</h3>
+                    <p id="card-screen-desc" class="text-xs text-slate-300 leading-relaxed">
+                        Record screen or browser tabs with microphone audio and a glowing circular Christmas facecam overlay.
+                    </p>
+                </div>
+
+                <div onclick="switchWorkspace('video')" class="cursor-pointer glass-panel feature-card-gammak hover:border-amber-300/50 rounded-3xl p-5 transition group space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-teal-400/25 border border-emerald-300/30 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🎬</div>
+                    <h3 id="card-video-title" class="font-bold text-base text-amber-200">Video Editor Studio</h3>
+                    <p id="card-video-desc" class="text-xs text-slate-300 leading-relaxed">
+                        Trim start and end points, change playback speed, tune colors, and overlay live video snow & holiday greetings.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. PHOTO EDITOR WORKSPACE -->
+        <section id="workspace-photo" class="workspace-section hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Left Tool Selector -->
+                <div class="lg:col-span-2 glass-panel rounded-3xl p-2.5 flex lg:flex-col gap-1.5 overflow-x-auto">
+                    <button id="pbtn-adjust" onclick="selectPhotoPanel('adjust')" class="ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/15 text-amber-200 flex items-center justify-center lg:justify-start gap-2 transition">
+                        <span>🎛️</span> <span>Adjust</span>
+                    </button>
+                    <button id="pbtn-filters" onclick="selectPhotoPanel('filters')" class="ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:bg-white/10 flex items-center justify-center lg:justify-start gap-2 transition">
+                        <span>✨</span> <span>Filters</span>
+                    </button>
+                    <button id="pbtn-stickers" onclick="selectPhotoPanel('stickers')" class="ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:bg-white/10 flex items-center justify-center lg:justify-start gap-2 transition">
+                        <span>🎅</span> <span>Stickers</span>
+                    </button>
+                    <button id="pbtn-text" onclick="selectPhotoPanel('text')" class="ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:bg-white/10 flex items-center justify-center lg:justify-start gap-2 transition">
+                        <span>🔤</span> <span>Text</span>
+                    </button>
+                    <button id="pbtn-bg" onclick="selectPhotoPanel('bg')" class="ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:bg-white/10 flex items-center justify-center lg:justify-start gap-2 transition">
+                        <span>🛷</span> <span>Cards</span>
+                    </button>
+                </div>
+
+                <!-- Center Canvas Area -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="cursor-pointer px-3.5 py-2 rounded-xl accent-btn text-xs font-bold flex items-center gap-1.5">
+                                <span>📤</span>
+                                <span>Upload Photo</span>
+                                <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                            </label>
+                            <button onclick="createAuroraSleighCard()" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/30 text-emerald-200 text-xs font-bold">
+                                🛷 Sleigh Card
+                            </button>
+                            <button onclick="clearLayers()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">
+                                🧹 Clear Layers
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="rotatePhoto(-90)" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold" title="Rotate Left">↺</button>
+                            <button onclick="rotatePhoto(90)" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold" title="Rotate Right">↻</button>
+                            <button onclick="flipPhoto('h')" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold" title="Flip Horizontal">⇄</button>
+                            <button onclick="exportPhoto()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">
+                                ⬇️ Save PNG
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-950/75 border border-white/10 flex items-center justify-center">
+                        <canvas id="photo-canvas" class="max-w-full max-h-full object-contain cursor-grab active:cursor-grabbing"></canvas>
+                        <div id="photo-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+                            <div class="text-4xl mb-2">🎄✨</div>
+                            <p class="text-sm font-bold text-amber-200">Upload a photo or click "Sleigh Card" to start</p>
+                            <p class="text-xs text-slate-400 mt-1">Drag stickers and festive text directly on the canvas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Tool Inspector Panel -->
+                <div class="lg:col-span-3 glass-panel rounded-3xl p-4 space-y-4">
+                    <div id="ppanel-adjust" class="ppanel space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Adjustments</h3>
+                            <button onclick="resetAdjustments()" class="text-[11px] text-rose-300 hover:underline">Reset</button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Brightness</span><span id="val-brightness">100%</span></div>
+                            <input type="range" id="range-brightness" min="40" max="160" value="100" oninput="updateAdjustments()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Contrast</span><span id="val-contrast">100%</span></div>
+                            <input type="range" id="range-contrast" min="40" max="160" value="100" oninput="updateAdjustments()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Saturation</span><span id="val-saturate">100%</span></div>
+                            <input type="range" id="range-saturate" min="0" max="200" value="100" oninput="updateAdjustments()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Soft Blur</span><span id="val-blur">0px</span></div>
+                            <input type="range" id="range-blur" min="0" max="12" step="0.5" value="0" oninput="updateAdjustments()" class="w-full">
+                        </div>
+                    </div>
+
+                    <div id="ppanel-filters" class="ppanel hidden space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Festive & Pro Filters</h3>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                            <button onclick="applyFilterPreset('none')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20">Normal</button>
+                            <button onclick="applyFilterPreset('noel')" class="p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200">Golden Noel</button>
+                            <button onclick="applyFilterPreset('aurora')" class="p-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200">Aurora Glow</button>
+                            <button onclick="applyFilterPreset('frost')" class="p-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200">Winter Frost</button>
+                            <button onclick="applyFilterPreset('fireplace')" class="p-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200">Cozy Hearth</button>
+                            <button onclick="applyFilterPreset('noir')" class="p-2.5 rounded-xl bg-slate-700/50 hover:bg-slate-700/70">Classic Noir</button>
+                        </div>
+                    </div>
+
+                    <div id="ppanel-stickers" class="ppanel hidden space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Christmas Stickers</h3>
+                        <div class="grid grid-cols-5 gap-1.5 text-xl">
+                            <button onclick="addSticker('🎅')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🎅</button>
+                            <button onclick="addSticker('🛷')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🛷</button>
+                            <button onclick="addSticker('🦌')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🦌</button>
+                            <button onclick="addSticker('🌕')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🌕</button>
+                            <button onclick="addSticker('🎄')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🎄</button>
+                            <button onclick="addSticker('🎁')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🎁</button>
+                            <button onclick="addSticker('⛄')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">⛄</button>
+                            <button onclick="addSticker('❄️')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">❄️</button>
+                            <button onclick="addSticker('🔔')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">🔔</button>
+                            <button onclick="addSticker('⭐')" class="p-2 rounded-xl bg-white/5 hover:bg-white/15">⭐</button>
+                        </div>
+                    </div>
+
+                    <div id="ppanel-text" class="ppanel hidden space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Add Festive Text</h3>
+                        <input id="photo-text-input" type="text" placeholder="Merry Christmas! ✨" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="text-xs text-slate-300">Color</label>
+                            <input id="photo-text-color" type="color" value="#fde047" class="w-10 h-8 rounded bg-transparent cursor-pointer">
+                        </div>
+                        <button onclick="addCustomText()" class="w-full py-2 rounded-xl accent-btn text-xs font-bold">Add Text Layer</button>
+                    </div>
+
+                    <div id="ppanel-bg" class="ppanel hidden space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Holiday Card Templates</h3>
+                        <button onclick="createAuroraSleighCard()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-900/80 via-indigo-950/80 to-amber-800/70 border border-amber-300/30 text-xs font-bold text-amber-100 flex items-center justify-center gap-2">
+                            <span>🛷</span> <span>Santa Sleigh & Aurora Night</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                            <button onclick="createGradientCanvas('#7f1d1d', '#d97706')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15">Crimson Gold</button>
+                            <button onclick="createGradientCanvas('#064e3b', '#0284c7')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15">Pine & Ice</button>
+                            <button onclick="createGradientCanvas('#1e1b4b', '#be185d')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15">Starlight Rose</button>
+                            <button onclick="createGradientCanvas('#0f172a', '#334155')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15">Midnight Slate</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SCREEN RECORDER WORKSPACE -->
+        <section id="workspace-screen" class="workspace-section hidden space-y-4">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="festive-title text-lg sm:text-xl font-bold text-amber-200">🎄 HD Screen & Festive Facecam Recorder</h2>
+                        <p class="text-xs text-slate-300">Record your screen, microphone audio, and optional circular Christmas facecam.</p>
+                    </div>
+                    <div id="rec-status-badge" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span id="rec-timer-text">00:00</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="btn-start-rec" onclick="startScreenRecording()" class="px-4 py-2.5 rounded-2xl accent-btn text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
+                        <span>⏺️</span> <span>Start Recording</span>
+                    </button>
+                    <button id="btn-stop-rec" onclick="stopScreenRecording()" disabled class="px-4 py-2.5 rounded-2xl bg-rose-600/40 text-white/60 text-xs sm:text-sm font-bold flex items-center gap-2 transition disabled:cursor-not-allowed">
+                        <span>⏹️</span> <span>Stop</span>
+                    </button>
+
+                    <label class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="rec-mic-toggle" checked class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                        <span>🎤 Microphone</span>
+                    </label>
+
+                    <label class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="rec-cam-toggle" onchange="toggleFacecamOverlay()" class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                        <span>📷 Festive Facecam</span>
+                    </label>
+                </div>
+
+                <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950/85 border border-white/10 flex items-center justify-center">
+                    <video id="screen-preview-video" autoplay muted playsinline class="w-full h-full object-contain"></video>
+
+                    <div id="facecam-bubble" class="hidden absolute bottom-4 right-4 w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-amber-300 shadow-[0_0_25px_rgba(251,191,36,0.55)] bg-slate-900">
+                        <video id="facecam-video" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+                        <canvas id="facecam-fallback-canvas" class="hidden w-full h-full"></canvas>
+                    </div>
+
+                    <div id="screen-placeholder" class="text-center p-6 pointer-events-none">
+                        <div class="text-4xl mb-2">🎥✨</div>
+                        <p class="text-sm font-semibold text-slate-200">Click "Start Recording" to share screen or tab</p>
+                    </div>
+                </div>
+
+                <div id="recorded-actions" class="hidden flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <span class="text-xs font-semibold text-emerald-300">✅ Recording ready!</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a id="download-recording-link" download="lumina-christmas-recording.webm" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+                            ⬇️ Download Video
+                        </a>
+                        <button onclick="sendRecordingToVideoEditor()" class="px-4 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-200 text-xs font-bold">
+                            🎬 Edit in Video Studio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. VIDEO EDITOR WORKSPACE -->
+        <section id="workspace-video" class="workspace-section hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl accent-btn text-xs font-bold flex items-center gap-1.5">
+                            <span>📂</span>
+                            <span>Load Video</span>
+                            <input type="file" id="video-file-input" accept="video/*" class="hidden" onchange="handleVideoUpload(event)">
+                        </label>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleVideoPlay()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">▶️ / ⏸️</button>
+                            <button id="export-video-btn" onclick="exportProcessedVideo()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">
+                                🎬 Render & Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-white/10 flex items-center justify-center">
+                        <video id="editor-video" playsinline controls class="w-full h-full object-contain"></video>
+                        <canvas id="video-snow-canvas" class="hidden absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                        <div id="video-banner-overlay" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-rose-950/80 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-bold shadow-lg pointer-events-none whitespace-nowrap">
+                            Merry Christmas & Happy New Year! 🎄✨
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="glass-card p-3 rounded-2xl">
+                            <div class="flex justify-between text-xs mb-1"><span>Trim Start</span><span id="trim-start-val">0.0s</span></div>
+                            <input type="range" id="trim-start-range" min="0" max="10" step="0.5" value="0" oninput="updateTrimValues()" class="w-full">
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl">
+                            <div class="flex justify-between text-xs mb-1"><span>Trim End</span><span id="trim-end-val">End</span></div>
+                            <input type="range" id="trim-end-range" min="0" max="10" step="0.5" value="10" oninput="updateTrimValues()" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-4 space-y-4">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-amber-300">Video Studio Controls</h3>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1"><span>Playback Speed</span><span id="video-speed-val">1.0x</span></div>
+                        <input type="range" id="video-speed-range" min="0.5" max="2.0" step="0.25" value="1.0" oninput="updateVideoEffects()" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1"><span>Brightness</span><span id="video-bright-val">100%</span></div>
+                        <input type="range" id="video-bright-range" min="50" max="160" value="100" oninput="updateVideoEffects()" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1"><span>Saturation</span><span id="video-sat-val">100%</span></div>
+                        <input type="range" id="video-sat-range" min="0" max="200" value="100" oninput="updateVideoEffects()" class="w-full">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-white/5 hover:bg-white/10">
+                            <input type="checkbox" id="video-snow-check" onchange="toggleVideoSnow()" class="accent-amber-400">
+                            <span>❄️ Live Video Snowfall</span>
+                        </label>
+
+                        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2.5 rounded-xl bg-white/5 hover:bg-white/10">
+                            <input type="checkbox" id="video-banner-check" onchange="toggleVideoBanner()" class="accent-amber-400">
+                            <span>🎄 Christmas Greeting Banner</span>
+                        </label>
+                    </div>
+
+                    <input id="video-banner-text" type="text" value="Merry Christmas & Happy New Year! 🎄✨" oninput="updateBannerText()" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/15 text-xs text-amber-100">
+                </div>
+            </div>
+        </section>
+
+        <!-- Festive Developer Credit Footer -->
+        <footer class="mt-10 pt-2 pb-4 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-amber-300/25 text-xs sm:text-sm text-slate-200/90 shadow-lg">
+                <span>✨</span>
+                <span class="festive-title tracking-wider font-semibold bg-gradient-to-r from-amber-200 via-rose-200 to-emerald-200 bg-clip-text text-transparent">
+                    Develope by kavishka nethmina
+                </span>
+                <span>🎄</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Sign In Modal -->
+    <div id="signin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="glass-panel hero-gammak-border w-full max-w-md rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="festive-title text-lg font-extrabold text-amber-200">🎅 Sign In to Lumina Studio Pro</h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Sign in to unlock your 1-Week Free Trial & Studio Tools.</p>
+                </div>
+                <button onclick="closeSigninModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">✕</button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-300/30 text-xs text-emerald-200 flex items-center justify-between">
+                <span>🎁 <strong>1 Week Free Trial</strong> included upon Sign In</span>
+                <span class="font-mono font-bold">7 Days</span>
+            </div>
+
+            <form id="signin-form" onsubmit="handleSignInSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                    <input id="signin-name" type="text" required placeholder="Kavishka Nethmina" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Email or Mobile</label>
+                    <input id="signin-contact" type="text" required placeholder="you@example.com / 07X XXX XXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-300">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl accent-btn text-xs sm:text-sm font-extrabold">
+                    🔐 Sign In & Start 1-Week Free Trial
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal (Cash, Online Transfer, QR Scan) -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="glass-panel hero-gammak-border w-full max-w-lg rounded-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="festive-title text-lg font-extrabold text-amber-200">💳 Lumina Pro Payment Options</h3>
+                    <p id="payment-trial-notice" class="text-xs text-slate-300 mt-0.5">1-Week Free Trial active — pay via Cash, Online Transfer, or QR Scan.</p>
+                </div>
+                <button onclick="closePaymentModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">✕</button>
+            </div>
+
+            <!-- Plan Selection -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <button type="button" id="plan-monthly-btn" onclick="selectPaymentPlan('monthly', 'LKR 1,500 / Month')" class="p-3 rounded-2xl bg-amber-400/20 border border-amber-300/50 text-left">
+                    <div class="font-extrabold text-amber-200">Monthly Pro</div>
+                    <div class="text-slate-200 font-mono mt-0.5">LKR 1,500 / mo</div>
+                </button>
+                <button type="button" id="plan-yearly-btn" onclick="selectPaymentPlan('yearly', 'LKR 12,000 / Year')" class="p-3 rounded-2xl bg-white/5 border border-white/10 text-left hover:bg-white/10">
+                    <div class="font-extrabold text-emerald-200">Annual Festive Pass</div>
+                    <div class="text-slate-300 font-mono mt-0.5">LKR 12,000 / yr</div>
+                </button>
+            </div>
+
+            <!-- Payment Method Tabs -->
+            <div class="space-y-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Choose Payment Method (ගෙවීම් ක්‍රමය තෝරන්න)</span>
+                <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                    <button type="button" id="paytab-cash" onclick="selectPaymentMethod('cash')" class="py-2.5 px-2 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center gap-1.5">
+                        <span>💵</span> <span>Cash</span>
+                    </button>
+                    <button type="button" id="paytab-transfer" onclick="selectPaymentMethod('transfer')" class="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 flex items-center justify-center gap-1.5">
+                        <span>🏦</span> <span>Online Transfer</span>
+                    </button>
+                    <button type="button" id="paytab-qr" onclick="selectPaymentMethod('qr')" class="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 flex items-center justify-center gap-1.5">
+                        <span>📱</span> <span>QR Scan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cash Details -->
+            <div id="paypanel-cash" class="pay-panel p-4 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2 text-xs">
+                <div class="font-bold text-amber-200">💵 Cash Payment (මුදල් මගින් ගෙවීම)</div>
+                <p class="text-slate-300 leading-relaxed">
+                    Pay in cash at our studio counter or authorized agent, then enter your Cash Receipt / Voucher number below to unlock Pro immediately.
+                </p>
+                <input id="cash-ref-input" type="text" placeholder="Enter Cash Receipt / Token Code (e.g. CASH-7841)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+            </div>
+
+            <!-- Online Transfer Details -->
+            <div id="paypanel-transfer" class="pay-panel hidden p-4 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <div class="font-bold text-emerald-200">🏦 Online Bank Transfer</div>
+                    <button type="button" onclick="copyBankAccount()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/30 text-[11px] font-bold text-emerald-200">
+                        📋 Copy Account
+                    </button>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1 font-mono text-[11px] text-slate-200">
+                    <div>Bank: <span class="text-emerald-200 font-bold">RDB</span></div>
+                    <div>Account No: <span id="bank-acc-num" class="text-amber-200 font-bold">403010112156</span></div>
+                    <div>Account Name: <span class="text-amber-100 font-bold">Mr. M M SENARATHNA</span></div>
+                </div>
+                <input id="transfer-ref-input" type="text" placeholder="Enter Online Transfer Reference ID (e.g. TXN99281)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+            </div>
+
+            <!-- QR Scan Details -->
+            <div id="paypanel-qr" class="pay-panel hidden p-4 rounded-2xl bg-slate-950/75 border border-white/10 space-y-2.5 text-xs text-center">
+                <div class="font-bold text-sky-200">📱 Scan LANKAQR / Mobile Banking QR</div>
+                <div class="mx-auto w-36 h-36 p-2.5 rounded-2xl bg-white flex items-center justify-center shadow-lg">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="Payment QR Code">
+                        <rect width="120" height="120" fill="#ffffff"/>
+                        <rect x="10" y="10" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="6"/>
+                        <rect x="19" y="19" width="14" height="14" fill="#0f172a"/>
+                        <rect x="78" y="10" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="6"/>
+                        <rect x="87" y="19" width="14" height="14" fill="#0f172a"/>
+                        <rect x="10" y="78" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="6"/>
+                        <rect x="19" y="87" width="14" height="14" fill="#0f172a"/>
+                        <rect x="52" y="14" width="8" height="8" fill="#0f172a"/>
+                        <rect x="64" y="24" width="8" height="8" fill="#0f172a"/>
+                        <rect x="50" y="36" width="10" height="10" fill="#0f172a"/>
+                        <rect x="14" y="52" width="10" height="8" fill="#0f172a"/>
+                        <rect x="32" y="54" width="8" height="10" fill="#0f172a"/>
+                        <rect x="48" y="52" width="16" height="16" fill="#e11d48"/>
+                        <rect x="72" y="54" width="10" height="8" fill="#0f172a"/>
+                        <rect x="92" y="50" width="16" height="10" fill="#0f172a"/>
+                        <rect x="52" y="76" width="10" height="12" fill="#0f172a"/>
+                        <rect x="70" y="74" width="14" height="10" fill="#0f172a"/>
+                        <rect x="90" y="78" width="10" height="10" fill="#0f172a"/>
+                        <rect x="56" y="96" width="18" height="10" fill="#0f172a"/>
+                        <rect x="82" y="94" width="26" height="12" fill="#0f172a"/>
+                    </svg>
+                </div>
+                <p id="qr-amount-label" class="text-amber-200 font-mono font-bold">Amount: LKR 1,500 / Month</p>
+                <input id="qr-ref-input" type="text" placeholder="Enter QR Slip / Transaction ID (Optional)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+            </div>
+
+            <button type="button" onclick="confirmPaymentActivation()" class="w-full py-3 rounded-2xl accent-btn text-xs sm:text-sm font-extrabold">
+                ✅ Confirm Payment & Activate Pro
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const BACKDROP_INTERVAL_SEC = 300;
+        const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+        // In-Memory Session & Trial/Billing State (No localStorage)
+        const sessionState = {
+            signedIn: false,
+            userName: '',
+            userContact: '',
+            trialStartedAt: null,
+            paidActive: false,
+            selectedPlanText: 'LKR 1,500 / Month',
+            paymentMethod: 'cash',
+            pendingAction: null
+        };
+
+        function getRemainingTrialMs() {
+            if (!sessionState.signedIn || !sessionState.trialStartedAt) return 0;
+            return Math.max(0, TRIAL_DURATION_MS - (Date.now() - sessionState.trialStartedAt));
+        }
+
+        function hasActiveAccess() {
+            if (!sessionState.signedIn) return false;
+            if (sessionState.paidActive) return true;
+            return getRemainingTrialMs() > 0;
+        }
+
+        function syncAccountUI() {
+            const pillLabel = document.getElementById('account-pill-label');
+            const trialBadge = document.getElementById('trial-days-badge');
+            const payBtn = document.getElementById('header-pay-btn');
+            const noticeEl = document.getElementById('payment-trial-notice');
+
+            if (!sessionState.signedIn) {
+                if (pillLabel) pillLabel.textContent = currentLang === 'si' ? 'Sign In' : 'Sign In';
+                if (trialBadge) trialBadge.classList.add('hidden');
+                if (payBtn) payBtn.classList.add('hidden');
+                return;
+            }
+
+            if (pillLabel) pillLabel.textContent = sessionState.userName;
+            if (payBtn) payBtn.classList.remove('hidden');
+
+            if (sessionState.paidActive) {
+                if (trialBadge) {
+                    trialBadge.textContent = 'PRO ACTIVE';
+                    trialBadge.classList.remove('hidden');
+                }
+                if (noticeEl) noticeEl.textContent = `Active Pro plan (${sessionState.selectedPlanText}) for ${sessionState.userName}.`;
+            } else {
+                const remMs = getRemainingTrialMs();
+                const remDays = Math.ceil(remMs / (24 * 60 * 60 * 1000));
+                if (trialBadge) {
+                    trialBadge.textContent = remDays > 0 ? `${remDays}d Free` : 'Trial Ended';
+                    trialBadge.classList.remove('hidden');
+                }
+                if (noticeEl) {
+                    noticeEl.textContent = remDays > 0
+                        ? `1-Week Free Trial active (${remDays} day(s) left). Pay anytime or when trial ends.`
+                        : 'Your 1-week free trial has ended. Choose Cash, Online Transfer, or QR Scan to continue.';
+                }
+            }
+        }
+
+        function openSigninModal() {
+            const modal = document.getElementById('signin-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSigninModal() {
+            const modal = document.getElementById('signin-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openPaymentModal() {
+            if (!sessionState.signedIn) {
+                openSigninModal();
+                showToast('Please Sign In first to view trial & payment options', '🔐');
+                return;
+            }
+            syncAccountUI();
+            const modal = document.getElementById('payment-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openAuthOrBillingModal() {
+            if (!sessionState.signedIn) {
+                openSigninModal();
+            } else {
+                openPaymentModal();
+            }
+        }
+
+        function handleSignInSubmit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('signin-name');
+            const contactInput = document.getElementById('signin-contact');
+            const cleanName = sanitizePlainText(nameInput ? nameInput.value : '', 40);
+            const cleanContact = sanitizePlainText(contactInput ? contactInput.value : '', 60);
+            if (!cleanName || !cleanContact) {
+                showToast('Please enter your name and contact details', '⚠️');
+                return;
+            }
+            sessionState.signedIn = true;
+            sessionState.userName = cleanName;
+            sessionState.userContact = cleanContact;
+            if (!sessionState.trialStartedAt) {
+                sessionState.trialStartedAt = Date.now();
+            }
+            syncAccountUI();
+            closeSigninModal();
+            showToast(`Welcome ${cleanName}! 1-Week Free Trial started.`, '🎉');
+
+            const actionToRun = sessionState.pendingAction;
+            sessionState.pendingAction = null;
+            if (typeof actionToRun === 'function') {
+                actionToRun();
+            }
+        }
+
+        function requireAccess(actionFn) {
+            if (!sessionState.signedIn) {
+                sessionState.pendingAction = actionFn;
+                openSigninModal();
+                showToast('Sign In required to use this feature!', '🔐');
+                return false;
+            }
+            if (!hasActiveAccess()) {
+                sessionState.pendingAction = actionFn;
+                openPaymentModal();
+                showToast('1-week free trial ended — please complete payment', '💳');
+                return false;
+            }
+            if (typeof actionFn === 'function') {
+                actionFn();
+            }
+            return true;
+        }
+
+        function selectPaymentPlan(planKey, priceLabel) {
+            sessionState.selectedPlanText = priceLabel;
+            const monthlyBtn = document.getElementById('plan-monthly-btn');
+            const yearlyBtn = document.getElementById('plan-yearly-btn');
+            const qrLabel = document.getElementById('qr-amount-label');
+            if (monthlyBtn && yearlyBtn) {
+                if (planKey === 'monthly') {
+                    monthlyBtn.className = 'p-3 rounded-2xl bg-amber-400/20 border border-amber-300/50 text-left';
+                    yearlyBtn.className = 'p-3 rounded-2xl bg-white/5 border border-white/10 text-left hover:bg-white/10';
+                } else {
+                    yearlyBtn.className = 'p-3 rounded-2xl bg-emerald-400/20 border border-emerald-300/50 text-left';
+                    monthlyBtn.className = 'p-3 rounded-2xl bg-white/5 border border-white/10 text-left hover:bg-white/10';
+                }
+            }
+            if (qrLabel) qrLabel.textContent = `Amount: ${priceLabel}`;
+        }
+
+        function selectPaymentMethod(method) {
+            sessionState.paymentMethod = method;
+            const tabs = {
+                cash: document.getElementById('paytab-cash'),
+                transfer: document.getElementById('paytab-transfer'),
+                qr: document.getElementById('paytab-qr')
+            };
+            const panels = {
+                cash: document.getElementById('paypanel-cash'),
+                transfer: document.getElementById('paypanel-transfer'),
+                qr: document.getElementById('paypanel-qr')
+            };
+
+            Object.keys(tabs).forEach(key => {
+                if (!tabs[key] || !panels[key]) return;
+                if (key === method) {
+                    tabs[key].className = 'py-2.5 px-2 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center gap-1.5 font-bold';
+                    panels[key].classList.remove('hidden');
+                } else {
+                    tabs[key].className = 'py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 flex items-center justify-center gap-1.5 font-bold';
+                    panels[key].classList.add('hidden');
+                }
+            });
+        }
+
+        function confirmPaymentActivation() {
+            if (!sessionState.signedIn) {
+                closePaymentModal();
+                openSigninModal();
+                return;
+            }
+            const method = sessionState.paymentMethod;
+            let refVal = '';
+            if (method === 'cash') {
+                refVal = sanitizePlainText(document.getElementById('cash-ref-input')?.value || '', 40);
+            } else if (method === 'transfer') {
+                refVal = sanitizePlainText(document.getElementById('transfer-ref-input')?.value || '', 40);
+            } else {
+                refVal = sanitizePlainText(document.getElementById('qr-ref-input')?.value || '', 40);
+            }
+
+            if ((method === 'cash' || method === 'transfer') && !refVal) {
+                showToast(method === 'cash' ? 'Please enter Cash Receipt / Token code' : 'Please enter Bank Transfer Reference ID', '⚠️');
+                return;
+            }
+
+            sessionState.paidActive = true;
+            syncAccountUI();
+            closePaymentModal();
+            const methodTitle = method === 'cash' ? 'Cash' : method === 'transfer' ? 'Online Transfer' : 'QR Scan';
+            showToast(`Payment confirmed via ${methodTitle}! Pro active.`, '✅');
+
+            const actionToRun = sessionState.pendingAction;
+            sessionState.pendingAction = null;
+            if (typeof actionToRun === 'function') {
+                actionToRun();
+            }
+        }
+
+        function copyBankAccount() {
+            const tempInput = document.createElement('input');
+            tempInput.value = '403010112156';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('RDB Account Number copied!', '📋');
+        }
+
+        let currentLang = 'en';
+        let globalSnowEnabled = true;
+        let sleighEffectEnabled = true;
+        let backdropIndex = 0;
+        let backdropTimerSec = BACKDROP_INTERVAL_SEC;
+        let backdropAutoPlay = true;
+        let activeLayerIsA = true;
+        let bgAnimTime = 0;
+
+        const studioBackdrops = [
+            {
+                nameEn: "Santa's Sleigh & Aurora",
+                nameSi: 'සැන්ටාගේ රථය සහ උතුරු ආලෝකය',
+                css: 'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.25), transparent 50%), radial-gradient(circle at 80% 30%, rgba(251, 191, 36, 0.22), transparent 55%), linear-gradient(135deg, #050a14 0%, #0b192c 55%, #16102b 100%)'
+            },
+            {
+                nameEn: 'Crimson Velvet Christmas',
+                nameSi: 'රතු වෙල්වට් නත්තල් රාත්‍රිය',
+                css: 'radial-gradient(circle at 75% 20%, rgba(244, 63, 94, 0.28), transparent 50%), radial-gradient(circle at 25% 75%, rgba(251, 191, 36, 0.2), transparent 55%), linear-gradient(145deg, #120612 0%, #260a17 55%, #0f172a 100%)'
+            },
+            {
+                nameEn: 'Emerald Pine & Starlight',
+                nameSi: 'මරකත ගස සහ තරු ආලෝකය',
+                css: 'radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.26), transparent 50%), radial-gradient(circle at 70% 70%, rgba(56, 189, 248, 0.18), transparent 55%), linear-gradient(135deg, #041311 0%, #072620 55%, #0b132b 100%)'
+            }
+        ];
+
+        const themes = {
+            'crimson-gold': { primary: '#f43f5e', secondary: '#fbbf24', glow: 'rgba(244, 63, 94, 0.35)' },
+            'evergreen-amber': { primary: '#10b981', secondary: '#f59e0b', glow: 'rgba(16, 185, 129, 0.35)' },
+            'ice-palace': { primary: '#38bdf8', secondary: '#a5f3fc', glow: 'rgba(56, 189, 248, 0.35)' },
+            'silent-velvet': { primary: '#e879f9', secondary: '#fda4af', glow: 'rgba(232, 121, 249, 0.35)' }
+        };
+
+        function showToast(message, icon = '🎄') {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            if (!box || !msgEl) return;
+            msgEl.textContent = message;
+            iconEl.textContent = icon;
+            box.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        function setTheme(themeKey) {
+            const t = themes[themeKey] || themes['crimson-gold'];
+            document.documentElement.style.setProperty('--accent-primary', t.primary);
+            document.documentElement.style.setProperty('--accent-secondary', t.secondary);
+            document.documentElement.style.setProperty('--accent-glow', t.glow);
+            const menu = document.getElementById('theme-menu');
+            if (menu) menu.classList.add('hidden');
+            const safeLabel = String(themeKey).replace(/[^a-zA-Z0-9- ]/g, '').replace('-', ' ');
+            showToast(`Theme updated: ${safeLabel}`, '🎨');
+        }
+
+        function sanitizePlainText(rawText, maxLength = 120) {
+            if (typeof rawText !== 'string') return '';
+            // Strip control characters and angle brackets to prevent injection in text/attributes
+            return rawText
+                .replace(/[\u0000-\u001F\u007F<>]/g, '')
+                .trim()
+                .slice(0, maxLength);
+        }
+
+        function isSafeHexColor(color) {
+            return typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color.trim());
+        }
+
+        function toggleThemeMenu() {
+            document.getElementById('theme-menu').classList.toggle('hidden');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'si' : 'en';
+            document.getElementById('lang-toggle-btn').textContent = currentLang === 'en' ? 'සිංහල' : 'EN';
+            document.getElementById('brand-subtitle').textContent = currentLang === 'en'
+                ? 'Photo • Screen • Video Christmas Suite'
+                : 'ඡායාරූප • තිර පටිගත • වීඩියෝ නත්තල් මැදිරිය';
+            document.getElementById('label-home-tab').textContent = currentLang === 'en' ? 'Home' : 'මුල් පිටුව';
+            document.getElementById('label-photo-tab').textContent = currentLang === 'en' ? 'Photo' : 'ඡායාරූප';
+            document.getElementById('label-screen-tab').textContent = currentLang === 'en' ? 'Screen' : 'තිරය';
+            document.getElementById('label-video-tab').textContent = currentLang === 'en' ? 'Video' : 'වීඩියෝ';
+            document.getElementById('home-hero-title').textContent = currentLang === 'en'
+                ? 'Create, Record & Edit Magic in One Place'
+                : 'ඡායාරූප, තිර පටිගත කිරීම් සහ වීඩියෝ එකම තැනකින්';
+            document.getElementById('home-hero-desc').textContent = currentLang === 'en'
+                ? "Edit festive photos, record your screen with facecam, trim and style videos, and enjoy live rotating backgrounds including Santa's Sleigh & Aurora Night."
+                : 'නත්තල් ඡායාරූප සංස්කරණය කරන්න, Facecam සමඟ තිරය පටිගත කරන්න, වීඩියෝ කපා සකසන්න, මිනිත්තු 5 කින් මාරුවන සජීවී පසුබිම් විඳින්න.';
+            document.getElementById('cta-open-photo').textContent = currentLang === 'en' ? 'Open Photo Studio' : 'ඡායාරූප මැදිරිය';
+            document.getElementById('cta-open-screen').textContent = currentLang === 'en' ? 'Start Screen Recorder' : 'තිර පටිගත කිරීම';
+            document.getElementById('cta-open-video').textContent = currentLang === 'en' ? 'Open Video Editor' : 'වීඩියෝ සංස්කරණය';
+            document.getElementById('cta-magic-burst').textContent = currentLang === 'en' ? 'Magic Burst' : 'මැජික් පිපිරුම';
+            document.getElementById('card-photo-title').textContent = currentLang === 'en' ? 'Photo Editor Pro' : 'ඡායාරූප සංස්කරණ මැදිරිය';
+            document.getElementById('card-screen-title').textContent = currentLang === 'en' ? 'HD Screen Recorder' : 'HD තිර පටිගත කිරීම';
+            document.getElementById('card-video-title').textContent = currentLang === 'en' ? 'Video Editor Studio' : 'වීඩියෝ සංස්කරණ මැදිරිය';
+            document.getElementById('home-backdrop-label').textContent = currentLang === 'en' ? 'Active Studio Backdrop' : 'සක්‍රීය සජීවී පසුබිම';
+            document.getElementById('home-next-bg-btn').textContent = currentLang === 'en' ? 'Next Backdrop' : 'ඊළඟ පසුබිම';
+            updateBackdropBadge();
+            showToast(currentLang === 'si' ? 'භාෂාව සිංහලට මාරු කරන ලදී' : 'Switched to English', '🌐');
+        }
+
+        function toggleGlobalSnow() {
+            requireAccess(() => {
+                globalSnowEnabled = !globalSnowEnabled;
+                const btn = document.getElementById('snow-toggle-btn');
+                btn.classList.toggle('opacity-50', !globalSnowEnabled);
+                showToast(globalSnowEnabled ? 'Festive snowfall enabled!' : 'Snowfall paused', '❄️');
+            });
+        }
+
+        function toggleSleighEffect() {
+            requireAccess(() => {
+                sleighEffectEnabled = !sleighEffectEnabled;
+                const btn = document.getElementById('sleigh-toggle-btn');
+                if (btn) btn.classList.toggle('opacity-50', !sleighEffectEnabled);
+                if (!sleighEffectEnabled && sleighCtx) {
+                    sleighCtx.clearRect(0, 0, sleighCanvas.width, sleighCanvas.height);
+                }
+                showToast(sleighEffectEnabled ? 'Santa Sleigh mid-screen flight ON!' : 'Santa Sleigh effect hidden', '🛷');
+            });
+        }
+
+        function playFestiveChime() {
+            requireAccess(() => {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    const ctx = new AudioCtx();
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        const start = ctx.currentTime + idx * 0.14;
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.55);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.6);
+                    });
+                    showToast('Merry Christmas Chime!', '🔔');
+                } catch (err) {
+                    showToast('Audio chime unavailable on this device', '🔔');
+                }
+            });
+        }
+        function triggerMagicBurst(customX, customY) {
+            requireAccess(() => {
+                const viewW = window.innerWidth;
+                const viewH = window.innerHeight;
+                const cx = customX || viewW * (0.25 + Math.random() * 0.5);
+                const cy = customY || viewH * (0.22 + Math.random() * 0.28);
+                const colors = ['#fef9c3', '#fde047', '#fb7185', '#34d399', '#38bdf8', '#f59e0b', '#ffffff'];
+                for (let i = 0; i < 68; i++) {
+                    const angle = (Math.PI * 2 * i) / 68 + (Math.random() - 0.5) * 0.12;
+                    const speed = 2.6 + Math.random() * 6.2;
+                    magicFireworks.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.013 + Math.random() * 0.011,
+                        size: 2.2 + Math.random() * 2.8,
+                        color: colors[i % colors.length]
+                    });
+                }
+
+                // 4K Ultra-HD Multi-Layered Cinema Fire Waves & Rising Embers
+                magicFireWaves.push({
+                    life: 1.0,
+                    decay: 0.0072,
+                    phase: Math.random() * Math.PI * 2,
+                    tongues: Array.from({ length: 42 }, (_, idx) => ({
+                        relX: (idx + 0.5) / 42 + (Math.random() - 0.5) * 0.018,
+                        maxHeight: 190 + Math.random() * 240,
+                        baseWidth: 28 + Math.random() * 38,
+                        speed: 6.5 + Math.random() * 5.5,
+                        offset: Math.random() * 14,
+                        curlFreq: 1.4 + Math.random() * 1.2
+                    })),
+                    embers: Array.from({ length: 95 }, () => ({
+                        x: Math.random() * viewW,
+                        y: viewH + Math.random() * 50,
+                        vx: (Math.random() - 0.5) * 2.8,
+                        vy: -(3.8 + Math.random() * 6.8),
+                        size: 1.4 + Math.random() * 3.2,
+                        life: 0.75 + Math.random() * 0.55,
+                        twinkle: Math.random() * Math.PI * 2
+                    }))
+                });
+
+                playFestiveChime();
+                showToast('4K Ultra-HD Fire & Magic Burst!', '🔥');
+            });
+        }
+
+        const photoCanvas = document.getElementById('photo-canvas');
+        const photoCtx = photoCanvas ? photoCanvas.getContext('2d') : null;
+        const sleighCanvas = document.getElementById('sleigh-flight-canvas');
+        const sleighCtx = sleighCanvas ? sleighCanvas.getContext('2d') : null;
+        const snowCanvas = document.getElementById('global-snow-canvas');
+        const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+        const bgCanvas = document.getElementById('bg-anim-canvas');
+        const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+
+        const photoState = {
+            baseImage: null,
+            rotation: 0,
+            flipH: 1,
+            flipV: 1,
+            brightness: 100,
+            contrast: 100,
+            saturate: 100,
+            blur: 0,
+            preset: 'none',
+            layers: [],
+            draggingIndex: -1,
+            dragOffsetX: 0,
+            dragOffsetY: 0
+        };
+
+        let snowFlakes = [];
+        let magicFireworks = [];
+        let magicFireWaves = [];
+
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+
+            [bgCanvas, snowCanvas, sleighCanvas].forEach(c => {
+                if (!c) return;
+                c.width = Math.floor(w * dpr);
+                c.height = Math.floor(h * dpr);
+                const ctx = c.getContext('2d');
+                if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            });
+
+            if (snowFlakes.length === 0) {
+                snowFlakes = Array.from({ length: 75 }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 1.5 + Math.random() * 3,
+                    vy: 0.8 + Math.random() * 1.8,
+                    vx: (Math.random() - 0.5) * 0.8
+                }));
+            }
+        }
+
+        function updateBackdropBadge() {
+            const scene = studioBackdrops[backdropIndex] || studioBackdrops[0];
+            const nameText = currentLang === 'si' ? scene.nameSi : scene.nameEn;
+            const badgeEl = document.getElementById('backdrop-name-badge');
+            const homeBgEl = document.getElementById('home-active-backdrop');
+            if (badgeEl) badgeEl.textContent = nameText;
+            if (homeBgEl) homeBgEl.textContent = nameText;
+        }
+
+        function applyBackdropVisuals(idx, instant = false) {
+            const scene = studioBackdrops[idx % studioBackdrops.length] || studioBackdrops[0];
+            const layerA = document.getElementById('backdrop-layer-a');
+            const layerB = document.getElementById('backdrop-layer-b');
+            const incoming = activeLayerIsA ? layerB : layerA;
+            const outgoing = activeLayerIsA ? layerA : layerB;
+
+            if (incoming && outgoing) {
+                incoming.style.background = scene.css;
+                if (instant) {
+                    incoming.style.transition = 'none';
+                    outgoing.style.transition = 'none';
+                    incoming.classList.add('active');
+                    outgoing.classList.remove('active');
+                    void incoming.offsetWidth;
+                    incoming.style.transition = '';
+                    outgoing.style.transition = '';
+                } else {
+                    incoming.classList.add('active');
+                    outgoing.classList.remove('active');
+                }
+                activeLayerIsA = !activeLayerIsA;
+            }
+            updateBackdropBadge();
+        }
+
+        function toggleBackdropAuto() {
+            backdropAutoPlay = !backdropAutoPlay;
+            const btn = document.getElementById('backdrop-pause-btn');
+            if (btn) btn.textContent = backdropAutoPlay ? '⏸️' : '▶️';
+        }
+
+        setInterval(() => {
+            if (!backdropAutoPlay) return;
+            backdropTimerSec--;
+            if (backdropTimerSec <= 0) {
+                backdropTimerSec = BACKDROP_INTERVAL_SEC;
+                nextBackdrop(false);
+            }
+            const m = String(Math.floor(backdropTimerSec / 60)).padStart(2, '0');
+            const s = String(backdropTimerSec % 60).padStart(2, '0');
+            const cdEl = document.getElementById('backdrop-countdown');
+            if (cdEl) cdEl.textContent = `${m}:${s}`;
+        }, 1000);
+
+        function drawMidScreenSleighEffect(w, h, t) {
+            if (!sleighCtx) return;
+            sleighCtx.clearRect(0, 0, w, h);
+
+            if (sleighEffectEnabled) {
+                const cycle = ((t * 0.082) % 1.38) - 0.18;
+                const sx = w * cycle;
+                const sy = h * (0.56 - cycle * 0.22) + Math.sin(t * 2.1) * 11;
+                const tilt = -0.14 + Math.cos(t * 2.1) * 0.025;
+
+                sleighCtx.save();
+
+                // 1. Volumetric Golden & Aurora Atmospheric Halo
+                const haloGrad = sleighCtx.createRadialGradient(sx + 65, sy - 10, 12, sx + 65, sy - 10, 220);
+                haloGrad.addColorStop(0, 'rgba(254, 240, 138, 0.26)');
+                haloGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.11)');
+                haloGrad.addColorStop(0.75, 'rgba(16, 185, 129, 0.05)');
+                haloGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                sleighCtx.fillStyle = haloGrad;
+                sleighCtx.beginPath();
+                sleighCtx.arc(sx + 65, sy - 10, 220, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                // 2. Silky Multi-Stop Golden Comet Ribbon & Magic Dust
+                const ribbonGrad = sleighCtx.createLinearGradient(sx - 320, sy + 72, sx + 18, sy - 6);
+                ribbonGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+                ribbonGrad.addColorStop(0.45, 'rgba(245, 158, 11, 0.24)');
+                ribbonGrad.addColorStop(0.82, 'rgba(253, 224, 71, 0.58)');
+                ribbonGrad.addColorStop(1, 'rgba(255, 251, 235, 0.92)');
+                sleighCtx.strokeStyle = ribbonGrad;
+                sleighCtx.lineWidth = 4.5;
+                sleighCtx.lineCap = 'round';
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(sx - 320, sy + 72);
+                sleighCtx.bezierCurveTo(sx - 200, sy + 52 + Math.sin(t * 3.5) * 8, sx - 85, sy + 18, sx + 14, sy - 4);
+                sleighCtx.stroke();
+
+                for (let s = 0; s < 14; s++) {
+                    const frac = s / 14;
+                    const px = sx - frac * 290 + Math.sin(t * 5 + s) * 6;
+                    const py = sy + frac * 64 + Math.cos(t * 4.2 + s * 1.4) * 14;
+                    const pr = (1 - frac * 0.55) * (1.8 + Math.sin(t * 8 + s) * 0.8);
+                    sleighCtx.fillStyle = s % 3 === 0 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.8)';
+                    sleighCtx.beginPath();
+                    sleighCtx.arc(px, py, Math.max(0.8, pr), 0, Math.PI * 2);
+                    sleighCtx.fill();
+                }
+
+                // 3. Reindeer Reins connecting Sleigh to Lead Reindeer
+                const leadX = sx + 225;
+                const leadY = sy - 38 + Math.sin(t * 9.5 + 2.4) * 5;
+                sleighCtx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+                sleighCtx.lineWidth = 1.3;
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(sx + 48, sy - 16);
+                sleighCtx.lineTo(leadX, leadY - 6);
+                sleighCtx.stroke();
+
+                // 4. 6 Galloping Reindeer (Antlers, Jingle Bell Collars & Rudolph's Red Beacon)
+                const reindeerCount = 6;
+                for (let r = reindeerCount; r >= 1; r--) {
+                    const rx = sx + 32 + r * 33;
+                    const gallop = Math.sin(t * 10.5 - r * 0.85);
+                    const ry = sy - r * 6.2 + gallop * 5.5;
+                    const isRudolph = r === reindeerCount;
+
+                    sleighCtx.save();
+                    sleighCtx.translate(rx, ry);
+                    sleighCtx.rotate(-0.14 + gallop * 0.06);
+
+                    // Back & Front Galloping Legs
+                    sleighCtx.strokeStyle = '#6d3b1e';
+                    sleighCtx.lineWidth = 2.6;
+                    sleighCtx.lineCap = 'round';
+                    const legSwingA = gallop * 7;
+                    const legSwingB = -gallop * 7;
+
+                    sleighCtx.beginPath();
+                    sleighCtx.moveTo(-9, 6);
+                    sleighCtx.lineTo(-13 - legSwingA * 0.6, 15 + Math.abs(legSwingA) * 0.35);
+                    sleighCtx.moveTo(8, 6);
+                    sleighCtx.lineTo(13 + legSwingB * 0.6, 15 + Math.abs(legSwingB) * 0.35);
+                    sleighCtx.stroke();
+
+                    // Reindeer Torso
+                    sleighCtx.fillStyle = isRudolph ? '#8c4a27' : '#7c3f1d';
+                    sleighCtx.beginPath();
+                    sleighCtx.ellipse(0, 2, 14, 7.5, 0, 0, Math.PI * 2);
+                    sleighCtx.fill();
+
+                    // Warm Cream Belly Highlight
+                    sleighCtx.fillStyle = 'rgba(254, 243, 199, 0.32)';
+                    sleighCtx.beginPath();
+                    sleighCtx.ellipse(1, 5, 9, 3.2, 0, 0, Math.PI * 2);
+                    sleighCtx.fill();
+
+                    // Tail
+                    sleighCtx.fillStyle = '#fef3c7';
+                    sleighCtx.beginPath();
+                    sleighCtx.arc(-14, 0, 2.6, 0, Math.PI * 2);
+                    sleighCtx.fill();
+
+                    // Neck & Head
+                    sleighCtx.fillStyle = '#7c3f1d';
+                    sleighCtx.beginPath();
+                    sleighCtx.moveTo(9, -2);
+                    sleighCtx.lineTo(17, -11);
+                    sleighCtx.lineTo(22, -8);
+                    sleighCtx.lineTo(14, 4);
+                    sleighCtx.closePath();
+                    sleighCtx.fill();
+
+                    sleighCtx.beginPath();
+                    sleighCtx.ellipse(20, -9, 6.5, 4.4, -0.2, 0, Math.PI * 2);
+                    sleighCtx.fill();
+
+                    // Golden Jingle Bell Collar
+                    sleighCtx.strokeStyle = '#fbbf24';
+                    sleighCtx.lineWidth = 2;
+                    sleighCtx.beginPath();
+                    sleighCtx.moveTo(10, -2);
+                    sleighCtx.lineTo(15, 2);
+                    sleighCtx.stroke();
+
+                    sleighCtx.fillStyle = '#fde047';
+                    sleighCtx.beginPath();
+                    sleighCtx.arc(13.5, 2.5, 2.2, 0, Math.PI * 2);
+                    sleighCtx.fill();
+
+                    // Branching Golden Antlers
+                    sleighCtx.strokeStyle = '#fcd34d';
+                    sleighCtx.lineWidth = 1.8;
+                    sleighCtx.beginPath();
+                    sleighCtx.moveTo(17, -12);
+                    sleighCtx.lineTo(15, -21);
+                    sleighCtx.lineTo(11, -24);
+                    sleighCtx.moveTo(15, -17);
+                    sleighCtx.lineTo(19, -22);
+                    sleighCtx.stroke();
+
+                    // Rudolph's Glowing Red Nose
+                    if (isRudolph) {
+                        const noseGlow = sleighCtx.createRadialGradient(26.5, -9, 1, 26.5, -9, 14);
+                        noseGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                        noseGlow.addColorStop(0.35, 'rgba(244, 63, 94, 0.95)');
+                        noseGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                        sleighCtx.fillStyle = noseGlow;
+                        sleighCtx.beginPath();
+                        sleighCtx.arc(26.5, -9, 14, 0, Math.PI * 2);
+                        sleighCtx.fill();
+
+                        sleighCtx.fillStyle = '#fb7185';
+                        sleighCtx.beginPath();
+                        sleighCtx.arc(26.5, -9, 2.8, 0, Math.PI * 2);
+                        sleighCtx.fill();
+                    } else {
+                        sleighCtx.fillStyle = '#0f172a';
+                        sleighCtx.beginPath();
+                        sleighCtx.arc(26, -9, 1.5, 0, Math.PI * 2);
+                        sleighCtx.fill();
+                    }
+
+                    sleighCtx.restore();
+                }
+
+                // 5. Royal Sleigh, Glowing Bow Lantern & Waving Santa Claus
+                sleighCtx.save();
+                sleighCtx.translate(sx, sy);
+                sleighCtx.rotate(tilt);
+
+                // Curved Golden Sleigh Runners
+                sleighCtx.strokeStyle = '#fbbf24';
+                sleighCtx.lineWidth = 3.2;
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(-46, 16);
+                sleighCtx.lineTo(34, 16);
+                sleighCtx.quadraticCurveTo(46, 16, 49, 6);
+                sleighCtx.moveTo(-34, 6);
+                sleighCtx.lineTo(-34, 16);
+                sleighCtx.moveTo(22, 6);
+                sleighCtx.lineTo(22, 16);
+                sleighCtx.stroke();
+
+                // Crimson & Gold Sleigh Body
+                const sleighGrad = sleighCtx.createLinearGradient(0, -16, 0, 12);
+                sleighGrad.addColorStop(0, '#fb7185');
+                sleighGrad.addColorStop(0.55, '#be123c');
+                sleighGrad.addColorStop(1, '#881337');
+                sleighCtx.fillStyle = sleighGrad;
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(-42, -16);
+                sleighCtx.quadraticCurveTo(-36, 9, -18, 9);
+                sleighCtx.lineTo(26, 9);
+                sleighCtx.quadraticCurveTo(42, 9, 44, -8);
+                sleighCtx.lineTo(28, -4);
+                sleighCtx.lineTo(-28, -4);
+                sleighCtx.closePath();
+                sleighCtx.fill();
+
+                // Gold Trim & Gift Sack inside Sleigh
+                sleighCtx.strokeStyle = '#fde047';
+                sleighCtx.lineWidth = 2;
+                sleighCtx.stroke();
+
+                sleighCtx.fillStyle = '#d97706';
+                sleighCtx.beginPath();
+                sleighCtx.arc(-22, -9, 11, 0, Math.PI * 2);
+                sleighCtx.fill();
+                sleighCtx.fillStyle = '#10b981';
+                sleighCtx.fillRect(-13, -15, 9, 9);
+                sleighCtx.strokeStyle = '#fde047';
+                sleighCtx.lineWidth = 1.4;
+                sleighCtx.strokeRect(-13, -15, 9, 9);
+
+                // Glowing Bow Lantern on Front of Sleigh
+                const lanternPulse = 0.85 + Math.sin(t * 7) * 0.15;
+                const lanternGlow = sleighCtx.createRadialGradient(45, -14, 1, 45, -14, 24 * lanternPulse);
+                lanternGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+                lanternGlow.addColorStop(0.4, 'rgba(251, 191, 36, 0.55)');
+                lanternGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                sleighCtx.fillStyle = lanternGlow;
+                sleighCtx.beginPath();
+                sleighCtx.arc(45, -14, 24 * lanternPulse, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                sleighCtx.fillStyle = '#fef08a';
+                sleighCtx.beginPath();
+                sleighCtx.arc(45, -14, 3.5, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                // Santa Claus Coat, Beard, Hat & Waving Arm
+                sleighCtx.fillStyle = '#e11d48';
+                sleighCtx.beginPath();
+                sleighCtx.ellipse(-2, -16, 12, 13, -0.1, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                // Gold Belt
+                sleighCtx.strokeStyle = '#fbbf24';
+                sleighCtx.lineWidth = 2.6;
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(-13, -15);
+                sleighCtx.lineTo(9, -15);
+                sleighCtx.stroke();
+
+                // Waving Arm
+                const waveAngle = Math.sin(t * 8.5) * 0.45 - 0.5;
+                sleighCtx.save();
+                sleighCtx.translate(6, -21);
+                sleighCtx.rotate(waveAngle);
+                sleighCtx.strokeStyle = '#e11d48';
+                sleighCtx.lineWidth = 5;
+                sleighCtx.lineCap = 'round';
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(0, 0);
+                sleighCtx.lineTo(9, -7);
+                sleighCtx.stroke();
+                sleighCtx.fillStyle = '#fde68a';
+                sleighCtx.beginPath();
+                sleighCtx.arc(10, -8, 3.2, 0, Math.PI * 2);
+                sleighCtx.fill();
+                sleighCtx.restore();
+
+                // Face & Fluffy White Beard
+                sleighCtx.fillStyle = '#fde68a';
+                sleighCtx.beginPath();
+                sleighCtx.arc(1, -30, 6.2, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                sleighCtx.fillStyle = '#f8fafc';
+                sleighCtx.beginPath();
+                sleighCtx.arc(3, -27, 6.8, -0.2, Math.PI + 0.2);
+                sleighCtx.fill();
+
+                // Santa Hat & Pom-Pom
+                sleighCtx.fillStyle = '#e11d48';
+                sleighCtx.beginPath();
+                sleighCtx.moveTo(-5, -34);
+                sleighCtx.quadraticCurveTo(-12, -46, -22, -39 + Math.sin(t * 7) * 3);
+                sleighCtx.lineTo(6, -34);
+                sleighCtx.closePath();
+                sleighCtx.fill();
+
+                sleighCtx.fillStyle = '#ffffff';
+                sleighCtx.beginPath();
+                sleighCtx.arc(-22, -39 + Math.sin(t * 7) * 3, 3.6, 0, Math.PI * 2);
+                sleighCtx.fill();
+
+                sleighCtx.restore();
+                sleighCtx.restore();
+            }
+
+            // Magic burst fireworks
+            for (let i = magicFireworks.length - 1; i >= 0; i--) {
+                const p = magicFireworks[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.08;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    magicFireworks.splice(i, 1);
+                    continue;
+                }
+                sleighCtx.save();
+                sleighCtx.globalAlpha = Math.max(0, p.life);
+                sleighCtx.fillStyle = p.color;
+                sleighCtx.beginPath();
+                sleighCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                sleighCtx.fill();
+                sleighCtx.restore();
+            }
+
+            // 4K Fire waves & embers
+            for (let fIdx = magicFireWaves.length - 1; fIdx >= 0; fIdx--) {
+                const wave = magicFireWaves[fIdx];
+                wave.life -= wave.decay;
+                if (wave.life <= 0) {
+                    magicFireWaves.splice(fIdx, 1);
+                    continue;
+                }
+                sleighCtx.save();
+                sleighCtx.globalAlpha = Math.min(0.85, wave.life);
+                wave.tongues.forEach(tongue => {
+                    const tx = tongue.relX * w;
+                    const flicker = Math.sin(t * tongue.speed + tongue.offset) * 0.25 + 0.85;
+                    const th = tongue.maxHeight * flicker * Math.min(1, wave.life * 1.4);
+                    const fireGrad = sleighCtx.createLinearGradient(tx, h, tx, h - th);
+                    fireGrad.addColorStop(0, 'rgba(255, 250, 210, 0.95)');
+                    fireGrad.addColorStop(0.4, 'rgba(251, 146, 60, 0.85)');
+                    fireGrad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+                    sleighCtx.fillStyle = fireGrad;
+                    sleighCtx.beginPath();
+                    sleighCtx.moveTo(tx - tongue.baseWidth * 0.5, h);
+                    sleighCtx.quadraticCurveTo(tx + Math.sin(t * 7 + tongue.offset) * 14, h - th * 0.65, tx, h - th);
+                    sleighCtx.quadraticCurveTo(tx - Math.cos(t * 7 + tongue.offset) * 14, h - th * 0.65, tx + tongue.baseWidth * 0.5, h);
+                    sleighCtx.closePath();
+                    sleighCtx.fill();
+                });
+
+                wave.embers.forEach(em => {
+                    em.x += em.vx + Math.sin(t * 4 + em.twinkle) * 0.6;
+                    em.y += em.vy;
+                    em.life -= 0.012;
+                    if (em.life > 0) {
+                        sleighCtx.fillStyle = '#fde047';
+                        sleighCtx.beginPath();
+                        sleighCtx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
+                        sleighCtx.fill();
+                    }
+                });
+                sleighCtx.restore();
+            }
+        }
+
+        function animateBackdropLoop() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            bgAnimTime += 0.016;
+
+            if (bgCtx) {
+                bgCtx.clearRect(0, 0, w, h);
+            }
+
+            if (snowCtx) {
+                snowCtx.clearRect(0, 0, w, h);
+                if (globalSnowEnabled) {
+                    snowCtx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+                    snowFlakes.forEach(fl => {
+                        fl.y += fl.vy;
+                        fl.x += fl.vx + Math.sin(bgAnimTime + fl.y * 0.01) * 0.35;
+                        if (fl.y > h) {
+                            fl.y = -8;
+                            fl.x = Math.random() * w;
+                        }
+                        if (fl.x < 0) fl.x = w;
+                        if (fl.x > w) fl.x = 0;
+                        snowCtx.beginPath();
+                        snowCtx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
+                        snowCtx.fill();
+                    });
+                }
+            }
+
+            drawMidScreenSleighEffect(w, h, bgAnimTime);
+            requestAnimationFrame(animateBackdropLoop);
+        }
+
+        function selectPhotoPanel(panelName) {
+            document.querySelectorAll('.ppanel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`ppanel-${panelName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.ptool-btn').forEach(b => {
+                b.className = 'ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:bg-white/10 flex items-center justify-center lg:justify-start gap-2 transition';
+            });
+            const activeBtn = document.getElementById(`pbtn-${panelName}`);
+            if (activeBtn) {
+                activeBtn.className = 'ptool-btn flex-1 lg:w-full px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/15 text-amber-200 flex items-center justify-center lg:justify-start gap-2 transition';
+            }
+        }
+
+        function getFilterCss() {
+            const base = `brightness(${photoState.brightness}%) contrast(${photoState.contrast}%) saturate(${photoState.saturate}%) blur(${photoState.blur}px)`;
+            const map = {
+                none: '',
+                noel: ' sepia(0.28) hue-rotate(-8deg)',
+                aurora: ' hue-rotate(35deg) saturate(1.3)',
+                frost: ' saturate(0.75) brightness(1.06)',
+                fireplace: ' sepia(0.4) contrast(1.08)',
+                noir: ' grayscale(1) contrast(1.2)'
+            };
+            return base + (map[photoState.preset] || '');
+        }
+
+        function updatePhotoCanvas() {
+            if (!photoCanvas || !photoCtx) return;
+            const hint = document.getElementById('photo-empty-hint');
+            if (!photoState.baseImage) {
+                if (hint) hint.classList.remove('hidden');
+                return;
+            }
+            if (hint) hint.classList.add('hidden');
+
+            const cw = 960;
+            const ch = 600;
+            photoCanvas.width = cw;
+            photoCanvas.height = ch;
+
+            photoCtx.clearRect(0, 0, cw, ch);
+            photoCtx.save();
+            photoCtx.translate(cw / 2, ch / 2);
+            photoCtx.rotate((photoState.rotation * Math.PI) / 180);
+            photoCtx.scale(photoState.flipH, photoState.flipV);
+            photoCtx.filter = getFilterCss();
+
+            const img = photoState.baseImage;
+            const scale = Math.min(cw / img.width, ch / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            photoCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+            photoCtx.restore();
+
+            photoState.layers.forEach(layer => {
+                photoCtx.save();
+                if (layer.type === 'sticker') {
+                    photoCtx.font = `${layer.size || 52}px sans-serif`;
+                    photoCtx.textAlign = 'center';
+                    photoCtx.textBaseline = 'middle';
+                    photoCtx.fillText(layer.value, layer.x, layer.y);
+                } else if (layer.type === 'text') {
+                    photoCtx.font = `bold ${layer.size || 36}px Cinzel, Inter, sans-serif`;
+                    photoCtx.textAlign = 'center';
+                    photoCtx.textBaseline = 'middle';
+                    photoCtx.fillStyle = isSafeHexColor(layer.color) ? layer.color : '#fde047';
+                    photoCtx.shadowColor = 'rgba(0,0,0,0.75)';
+                    photoCtx.shadowBlur = 8;
+                    photoCtx.fillText(layer.value, layer.x, layer.y);
+                }
+                photoCtx.restore();
+            });
+        }
+
+        function updateAdjustments() {
+            photoState.brightness = parseInt(document.getElementById('range-brightness')?.value, 10) || 100;
+            photoState.contrast = parseInt(document.getElementById('range-contrast')?.value, 10) || 100;
+            photoState.saturate = parseInt(document.getElementById('range-saturate')?.value, 10) || 100;
+            photoState.blur = parseFloat(document.getElementById('range-blur')?.value) || 0;
+
+            document.getElementById('val-brightness').textContent = `${photoState.brightness}%`;
+            document.getElementById('val-contrast').textContent = `${photoState.contrast}%`;
+            document.getElementById('val-saturate').textContent = `${photoState.saturate}%`;
+            document.getElementById('val-blur').textContent = `${photoState.blur}px`;
+            updatePhotoCanvas();
+        }
+
+        function resetAdjustments() {
+            document.getElementById('range-brightness').value = 100;
+            document.getElementById('range-contrast').value = 100;
+            document.getElementById('range-saturate').value = 100;
+            document.getElementById('range-blur').value = 0;
+            photoState.preset = 'none';
+            updateAdjustments();
+        }
+
+        function applyFilterPreset(preset) {
+            photoState.preset = preset;
+            updatePhotoCanvas();
+        }
+
+        function rotatePhoto(deg) {
+            photoState.rotation = (photoState.rotation + deg) % 360;
+            updatePhotoCanvas();
+        }
+
+        function flipPhoto() {
+            photoState.flipH *= -1;
+            updatePhotoCanvas();
+        }
+
+        function clearLayers() {
+            photoState.layers = [];
+            updatePhotoCanvas();
+        }
+
+        function addSticker(emoji) {
+            requireAccess(() => {
+                photoState.layers.push({
+                    type: 'sticker',
+                    value: emoji,
+                    x: 480 + (Math.random() - 0.5) * 160,
+                    y: 300 + (Math.random() - 0.5) * 120,
+                    size: 54
+                });
+                updatePhotoCanvas();
+            });
+        }
+
+        function addCustomText() {
+            requireAccess(() => {
+                const raw = document.getElementById('photo-text-input')?.value || '';
+                const textVal = sanitizePlainText(raw, 70) || 'Merry Christmas! ✨';
+                const colorVal = document.getElementById('photo-text-color')?.value || '#fde047';
+                photoState.layers.push({
+                    type: 'text',
+                    value: textVal,
+                    color: isSafeHexColor(colorVal) ? colorVal : '#fde047',
+                    x: 480,
+                    y: 220,
+                    size: 38
+                });
+                updatePhotoCanvas();
+            });
+        }
+
+        function createGradientCanvas(c1, c2) {
+            requireAccess(() => {
+                const off = document.createElement('canvas');
+                off.width = 960;
+                off.height = 600;
+                const ctx = off.getContext('2d');
+                const g = ctx.createLinearGradient(0, 0, 960, 600);
+                g.addColorStop(0, c1);
+                g.addColorStop(1, c2);
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 960, 600);
+
+                const img = new Image();
+                img.onload = () => {
+                    photoState.baseImage = img;
+                    photoState.rotation = 0;
+                    photoState.flipH = 1;
+                    updatePhotoCanvas();
+                };
+                img.src = off.toDataURL('image/png');
+            });
+        }
+
+        function createAuroraSleighCard() {
+            requireAccess(() => {
+                createGradientCanvas('#064e3b', '#1e1b4b');
+                setTimeout(() => {
+                    photoState.layers.push({ type: 'sticker', value: '🛷', x: 480, y: 310, size: 70 });
+                    photoState.layers.push({ type: 'sticker', value: '🎅', x: 420, y: 270, size: 58 });
+                    photoState.layers.push({ type: 'text', value: 'MERRY CHRISTMAS', color: '#fde047', x: 480, y: 120, size: 42 });
+                    updatePhotoCanvas();
+                }, 80);
+            });
+        }
+
+        function getCanvasPointerPos(e) {
+            if (!photoCanvas) return { x: 0, y: 0 };
+            const rect = photoCanvas.getBoundingClientRect();
+            const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+            const scaleX = photoCanvas.width / Math.max(1, rect.width);
+            const scaleY = photoCanvas.height / Math.max(1, rect.height);
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function onPhotoPointerDown(e) {
+            if (!photoCanvas || photoState.layers.length === 0) return;
+            const pos = getCanvasPointerPos(e);
+            for (let i = photoState.layers.length - 1; i >= 0; i--) {
+                const layer = photoState.layers[i];
+                const dx = pos.x - layer.x;
+                const dy = pos.y - layer.y;
+                if (Math.hypot(dx, dy) < 65) {
+                    photoState.draggingIndex = i;
+                    photoState.dragOffsetX = dx;
+                    photoState.dragOffsetY = dy;
+                    break;
+                }
+            }
+        }
+
+        function nextBackdrop(manual = false) {
+            const advance = () => {
+                backdropIndex = (backdropIndex + 1) % studioBackdrops.length;
+                applyBackdropVisuals(backdropIndex, false);
+                if (manual) {
+                    const scene = studioBackdrops[backdropIndex];
+                    showToast(currentLang === 'si' ? scene.nameSi : scene.nameEn, '🌌');
+                }
+            };
+            if (manual) requireAccess(advance);
+            else advance();
+        }
+        function switchWorkspace(mode) {
+            const renderWorkspace = () => {
+                document.querySelectorAll('.workspace-section').forEach(el => el.classList.add('hidden'));
+                const targetSection = document.getElementById(`workspace-${mode}`);
+                if (targetSection) targetSection.classList.remove('hidden');
+
+                document.querySelectorAll('.mode-tab').forEach(btn => {
+                    btn.className = 'mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+                });
+                const activeTab = document.getElementById(`tab-${mode}`);
+                if (activeTab) {
+                    activeTab.className =
+                        'mode-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-slate-950 shadow';
+                }
+            };
+
+            if (mode !== 'home') {
+                requireAccess(renderWorkspace);
+                return;
+            }
+            renderWorkspace();
+        }
+        function handlePhotoUpload(e) {
+            requireAccess(() => {
+                const file = e && e.target && e.target.files ? e.target.files[0] : null;
+                if (!file) return;
+                if (!file.type || !file.type.startsWith('image/')) {
+                    showToast('Please select a valid image file', '⚠️');
+                    return;
+                }
+                if (file.size > 25 * 1024 * 1024) {
+                    showToast('Image size must be under 25MB', '⚠️');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = () => showToast('Could not read image file', '⚠️');
+                reader.onload = () => {
+                    const img = new Image();
+                    reader.onerror = () => showToast('Invalid or corrupted image file', '⚠️');
+                    img.onload = () => {
+                        photoState.baseImage = img;
+                        photoState.rotation = 0;
+                        photoState.flipH = 1;
+                        photoState.flipV = 1;
+                        updatePhotoCanvas();
+                        showToast('Photo loaded into studio!', '🖼️');
+                    };
+                    if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
+                        img.src = reader.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function onPhotoPointerMove(e) {
+            if (photoState.draggingIndex < 0) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getCanvasPointerPos(e);
+            const layer = photoState.layers[photoState.draggingIndex];
+            layer.x = pos.x - photoState.dragOffsetX;
+            layer.y = pos.y - photoState.dragOffsetY;
+            updatePhotoCanvas();
+        }
+
+        function onPhotoPointerUp() {
+            photoState.draggingIndex = -1;
+        }
+
+        if (photoCanvas) {
+            photoCanvas.addEventListener('mousedown', onPhotoPointerDown);
+            photoCanvas.addEventListener('touchstart', onPhotoPointerDown, { passive: false });
+        }
+        window.addEventListener('mousemove', onPhotoPointerMove);
+        window.addEventListener('mouseup', onPhotoPointerUp);
+        window.addEventListener('touchmove', onPhotoPointerMove, { passive: false });
+        window.addEventListener('touchend', onPhotoPointerUp);
+
+        function exportPhoto() {
+            requireAccess(() => {
+                if (!photoState.baseImage) {
+                    showToast('Create or upload a photo first!', '⚠️');
+                    return;
+                }
+                const link = document.createElement('a');
+                link.download = 'lumina-christmas-photo.png';
+                link.href = photoCanvas.toDataURL('image/png');
+                link.click();
+                showToast('Photo downloaded!', '⬇️');
+            });
+        }
+
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordedBlobUrl = null;
+        let screenStream = null;
+        let camStream = null;
+        let recSeconds = 0;
+        let recInterval = null;
+        let facecamFallbackAnimId = null;
+
+        function startFallbackFacecam() {
+            const camVideo = document.getElementById('facecam-video');
+            const fallbackCanvas = document.getElementById('facecam-fallback-canvas');
+            if (!fallbackCanvas) return;
+            if (camVideo) camVideo.classList.add('hidden');
+            fallbackCanvas.classList.remove('hidden');
+            fallbackCanvas.width = 160;
+            fallbackCanvas.height = 160;
+            const ctx = fallbackCanvas.getContext('2d');
+            if (!ctx) return;
+
+            if (facecamFallbackAnimId) cancelAnimationFrame(facecamFallbackAnimId);
+            const drawCam = (now) => {
+                const t = now * 0.002;
+                const grad = ctx.createLinearGradient(0, 0, 160, 160);
+                grad.addColorStop(0, '#881337');
+                grad.addColorStop(0.55, '#0f172a');
+                grad.addColorStop(1, '#064e3b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 160, 160);
+
+                // Glowing festive aura
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+                ctx.beginPath();
+                ctx.arc(80, 82, 54 + Math.sin(t * 2) * 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Animated Santa & festive badge
+                ctx.font = '52px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🎅', 80, 76 + Math.sin(t * 2.5) * 4);
+
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('FESTIVE CAM', 80, 128);
+
+                facecamFallbackAnimId = requestAnimationFrame(drawCam);
+            };
+            facecamFallbackAnimId = requestAnimationFrame(drawCam);
+        }
+
+        function stopFallbackFacecam() {
+            if (facecamFallbackAnimId) {
+                cancelAnimationFrame(facecamFallbackAnimId);
+                facecamFallbackAnimId = null;
+            }
+            const camVideo = document.getElementById('facecam-video');
+            const fallbackCanvas = document.getElementById('facecam-fallback-canvas');
+            if (fallbackCanvas) fallbackCanvas.classList.add('hidden');
+            if (camVideo) camVideo.classList.remove('hidden');
+        }
+
+        async function toggleFacecamOverlay() {
+            const checkbox = document.getElementById('rec-cam-toggle');
+            const enabled = Boolean(checkbox && checkbox.checked);
+            const bubble = document.getElementById('facecam-bubble');
+            const camVideo = document.getElementById('facecam-video');
+
+            if (enabled) {
+                if (bubble) bubble.classList.remove('hidden');
+                try {
+                    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                        throw new Error('No getUserMedia');
+                    }
+                    camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    stopFallbackFacecam();
+                    if (camVideo) camVideo.srcObject = camStream;
+                    showToast('Festive Facecam active!', '📷');
+                } catch (err) {
+                    startFallbackFacecam();
+                    showToast('Using live Festive Facecam overlay', '🎅');
+                }
+            } else {
+                if (bubble) bubble.classList.add('hidden');
+                stopFallbackFacecam();
+                if (camStream) {
+                    camStream.getTracks().forEach(t => t.stop());
+                    camStream = null;
+                }
+            }
+        }
+
+        async function startScreenRecording() {
+            const beginCapture = async () => {
+                try {
+                    const useMic = document.getElementById('rec-mic-toggle')?.checked;
+                    let captureStream = null;
+
+                    if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function') {
+                        try {
+                            captureStream = await navigator.mediaDevices.getDisplayMedia({
+                                video: { frameRate: 30 },
+                                audio: true
+                            });
+                        } catch (displayErr) {
+                            // If cancelled or blocked inside sandboxed preview, fallback to camera or studio canvas
+                            if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+                                try {
+                                    captureStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: Boolean(useMic) });
+                                } catch (_) {}
+                            }
+                            if (!captureStream && sleighCanvas && typeof sleighCanvas.captureStream === 'function') {
+                                captureStream = sleighCanvas.captureStream(30);
+                                showToast('Preview sandbox detected: recording live 4K Studio canvas', '🛷');
+                            } else if (!captureStream) {
+                                showToast('Screen capture cancelled', '🎥');
+                                return;
+                            }
+                        }
+                    } else if (sleighCanvas && typeof sleighCanvas.captureStream === 'function') {
+                        captureStream = sleighCanvas.captureStream(30);
+                    } else {
+                        showToast('Screen recording not supported in this browser', '⚠️');
+                        return;
+                    }
+
+                    let tracks = [...captureStream.getVideoTracks(), ...captureStream.getAudioTracks()];
+                    if (useMic && captureStream.getAudioTracks().length === 0 && navigator.mediaDevices?.getUserMedia) {
+                        try {
+                            const micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                            tracks = [...tracks, ...micStream.getAudioTracks()];
+                        } catch (_) {}
+                    }
+
+                    screenStream = new MediaStream(tracks);
+                    const previewVideo = document.getElementById('screen-preview-video');
+                    if (previewVideo) previewVideo.srcObject = captureStream;
+                    document.getElementById('screen-placeholder')?.classList.add('hidden');
+
+                    recordedChunks = [];
+                    mediaRecorder = new MediaRecorder(screenStream);
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        recordedBlobUrl = URL.createObjectURL(blob);
+                        const dlLink = document.getElementById('download-recording-link');
+                        if (dlLink) dlLink.href = recordedBlobUrl;
+                        const actionsEl = document.getElementById('recorded-actions');
+                        if (actionsEl) {
+                            actionsEl.classList.remove('hidden');
+                            actionsEl.classList.add('flex');
+                        }
+                    };
+
+                    mediaRecorder.start();
+                    recSeconds = 0;
+                    recInterval = setInterval(() => {
+                        recSeconds++;
+                        const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+                        const s = String(recSeconds % 60).padStart(2, '0');
+                        const timerEl = document.getElementById('rec-timer-text');
+                        if (timerEl) timerEl.textContent = `${m}:${s}`;
+                    }, 1000);
+
+                    const startBtn = document.getElementById('btn-start-rec');
+                    if (startBtn) startBtn.disabled = true;
+                    const stopBtn = document.getElementById('btn-stop-rec');
+                    if (stopBtn) {
+                        stopBtn.disabled = false;
+                        stopBtn.className = 'px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer';
+                    }
+                    showToast('Screen recording started!', '🔴');
+                } catch (err) {
+                    showToast('Screen capture cancelled', '🎥');
+                }
+            };
+
+            requireAccess(beginCapture);
+        }
+
+        function stopScreenRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            if (screenStream) {
+                screenStream.getTracks().forEach(t => t.stop());
+            }
+            clearInterval(recInterval);
+            document.getElementById('btn-start-rec').disabled = false;
+            const stopBtn = document.getElementById('btn-stop-rec');
+            stopBtn.disabled = true;
+            stopBtn.className = 'px-4 py-2.5 rounded-2xl bg-rose-600/40 text-white/60 text-xs sm:text-sm font-bold flex items-center gap-2 transition disabled:cursor-not-allowed';
+            showToast('Recording stopped!', '⏹️');
+        }
+
+        function sendRecordingToVideoEditor() {
+            if (!recordedBlobUrl) return;
+            if (!editorVideo) return;
+            editorVideo.src = recordedBlobUrl;
+            switchWorkspace('video');
+            showToast('Sent recording to Video Studio!', '🎬');
+        }
+
+        const editorVideo = document.getElementById('editor-video');
+        const vidSnowCanvas = document.getElementById('video-snow-canvas');
+        const vidSnowCtx = vidSnowCanvas ? vidSnowCanvas.getContext('2d') : null;
+        let vidSnowAnimId = null;
+        let vidFlakes = [];
+
+        function handleVideoUpload(e) {
+            requireAccess(() => {
+                const file = e && e.target && e.target.files ? e.target.files[0] : null;
+                if (!file) return;
+                if (!file.type || !file.type.startsWith('video/')) {
+                    showToast('Please select a valid video file', '⚠️');
+                    return;
+                }
+                if (file.size > 250 * 1024 * 1024) {
+                    showToast('Video size must be under 250MB', '⚠️');
+                    return;
+                }
+                if (editorVideo && editorVideo.src && editorVideo.src.startsWith('blob:')) {
+                    URL.revokeObjectURL(editorVideo.src);
+                }
+                if (editorVideo) {
+                    editorVideo.src = URL.createObjectURL(file);
+                }
+                showToast('Video loaded into studio!', '🎬');
+            });
+        }
+
+        if (editorVideo) {
+            editorVideo.addEventListener('loadedmetadata', () => {
+                const dur = Math.max(1, editorVideo.duration || 10);
+                const startRange = document.getElementById('trim-start-range');
+                const endRange = document.getElementById('trim-end-range');
+                if (startRange && endRange) {
+                    startRange.max = dur;
+                    endRange.max = dur;
+                    endRange.value = dur;
+                }
+                updateTrimValues();
+            });
+
+            editorVideo.addEventListener('timeupdate', () => {
+                const startSec = parseFloat(document.getElementById('trim-start-range')?.value) || 0;
+                const endSec = parseFloat(document.getElementById('trim-end-range')?.value) || editorVideo.duration;
+                if (editorVideo.currentTime < startSec) {
+                    editorVideo.currentTime = startSec;
+                }
+                if (endSec > 0 && editorVideo.currentTime >= endSec) {
+                    editorVideo.pause();
+                }
+            });
+        }
+
+        function updateTrimValues() {
+            const s = parseFloat(document.getElementById('trim-start-range')?.value) || 0;
+            const e = parseFloat(document.getElementById('trim-end-range')?.value) || 0;
+            const startValEl = document.getElementById('trim-start-val');
+            const endValEl = document.getElementById('trim-end-val');
+            if (startValEl) startValEl.textContent = `${s.toFixed(1)}s`;
+            if (endValEl) endValEl.textContent = `${e.toFixed(1)}s`;
+        }
+
+        function toggleVideoPlay() {
+            if (!editorVideo || !editorVideo.src) return;
+            if (editorVideo.paused) editorVideo.play();
+            else editorVideo.pause();
+        }
+
+        function updateVideoEffects() {
+            if (!editorVideo) return;
+            const speed = parseFloat(document.getElementById('video-speed-range')?.value) || 1.0;
+            const bright = parseInt(document.getElementById('video-bright-range')?.value, 10) || 100;
+            const sat = parseInt(document.getElementById('video-sat-range')?.value, 10) || 100;
+
+            editorVideo.playbackRate = speed;
+            editorVideo.style.filter = `brightness(${bright}%) saturate(${sat}%)`;
+
+            const speedVal = document.getElementById('video-speed-val');
+            const brightVal = document.getElementById('video-bright-val');
+            const satVal = document.getElementById('video-sat-val');
+            if (speedVal) speedVal.textContent = `${speed.toFixed(2)}x`;
+            if (brightVal) brightVal.textContent = `${bright}%`;
+            if (satVal) satVal.textContent = `${sat}%`;
+        }
+
+        function toggleVideoBanner() {
+            const checked = Boolean(document.getElementById('video-banner-check')?.checked);
+            const banner = document.getElementById('video-banner-overlay');
+            if (banner) banner.classList.toggle('hidden', !checked);
+        }
+
+        function updateBannerText() {
+            const inputEl = document.getElementById('video-banner-text');
+            const bannerEl = document.getElementById('video-banner-overlay');
+            if (!inputEl || !bannerEl) return;
+            const safeBanner = sanitizePlainText(inputEl.value, 100) || 'Merry Christmas! 🎄';
+            bannerEl.textContent = safeBanner;
+        }
+
+        function toggleVideoSnow() {
+            if (!vidSnowCanvas || !vidSnowCtx) return;
+            const checked = Boolean(document.getElementById('video-snow-check')?.checked);
+            vidSnowCanvas.classList.toggle('hidden', !checked);
+            if (checked) {
+                vidSnowCanvas.width = vidSnowCanvas.clientWidth || 640;
+                vidSnowCanvas.height = vidSnowCanvas.clientHeight || 360;
+                vidFlakes = Array.from({ length: 45 }, () => ({
+                    x: Math.random() * vidSnowCanvas.width,
+                    y: Math.random() * vidSnowCanvas.height,
+                    r: 1.5 + Math.random() * 2.5,
+                    v: 1 + Math.random() * 1.8
+                }));
+                runVideoSnow();
+            } else if (vidSnowAnimId) {
+                cancelAnimationFrame(vidSnowAnimId);
+            }
+        }
+
+        function runVideoSnow() {
+            if (!vidSnowCanvas || !vidSnowCtx) return;
+            vidSnowCtx.clearRect(0, 0, vidSnowCanvas.width, vidSnowCanvas.height);
+            vidSnowCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            vidFlakes.forEach(f => {
+                f.y += f.v;
+                if (f.y > vidSnowCanvas.height) {
+                    f.y = -6;
+                    f.x = Math.random() * vidSnowCanvas.width;
+                }
+                vidSnowCtx.beginPath();
+                vidSnowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                vidSnowCtx.fill();
+            });
+            vidSnowAnimId = requestAnimationFrame(runVideoSnow);
+        }
+
+        function exportProcessedVideo() {
+            requireAccess(() => {
+                if (!editorVideo || !editorVideo.src) {
+                    showToast('Load a video first to save!', '⚠️');
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = editorVideo.src;
+                a.download = 'lumina-christmas-video.webm';
+                a.click();
+                showToast('Video saved!', '🎬');
+            });
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvases();
+            applyBackdropVisuals(0, true);
+            switchWorkspace('home');
+            syncAccountUI();
+            animateBackdropLoop();
+        });
+    </script>
+</body>
+</html>
